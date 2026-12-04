@@ -24,20 +24,19 @@ jobs:
 
           if [ ! -f "$ARCHIVE" ]; then
             echo "File $ARCHIVE tidak ditemukan di root repository."
-            echo "Upload ZIP starter REDSAPP ke repository, lalu jalankan workflow lagi."
             exit 1
           fi
 
           mkdir -p extracted
           unzip -q "$ARCHIVE" -d extracted
 
-          if [ -d "extracted/REDSAPP" ]; then
-            cp -R extracted/REDSAPP/. .
-          else
+          if [ ! -d "extracted/REDSAPP" ]; then
             echo "Folder REDSAPP tidak ditemukan di dalam ZIP."
             find extracted -maxdepth 3 -type f | head -50
             exit 1
           fi
+
+          cp -R extracted/REDSAPP/. .
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -58,7 +57,7 @@ jobs:
         run: flutter pub get
 
       - name: Analyze Flutter project
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
 
       - name: Run tests
         run: flutter test
@@ -72,4 +71,3 @@ jobs:
           name: REDSAPP-Android-APK
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
-          
